@@ -1,0 +1,1557 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animeria</title>
+<style>
+:root {
+  --bg: #0e0f13;
+  --surface: #17181f;
+  --surface-2: #1f212a;
+  --border: #2a2c37;
+  --text: #ecedf2;
+  --muted: #8d90a0;
+  --accent: #8b7cff;
+  --accent-2: #a89dff;
+  --danger: #ff6b7a;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { color-scheme: dark; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container { width: min(1120px, 100% - 32px); margin-inline: auto; padding-bottom: 48px; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(14, 15, 19, 0.85);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar__inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 0;
+}
+.logo {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+.logo span { color: var(--accent); }
+.nav { display: flex; gap: 6px; }
+.nav a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.15s, background 0.15s;
+}
+.nav a:hover { color: var(--text); }
+.nav a.is-active { background: var(--surface-2); color: var(--text); }
+
+.toolbar { display: flex; gap: 14px; padding: 22px 0 0; }
+.search {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font: inherit;
+}
+.search:focus { outline: none; border-color: var(--accent); }
+.search::placeholder { color: var(--muted); }
+
+.btn {
+  padding: 10px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, transform 0.05s;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(0.97); }
+.btn.is-on { border-color: var(--accent); color: var(--accent-2); }
+.btn--primary { background: var(--accent); border-color: var(--accent); color: #0e0f13; font-weight: 600; }
+.btn--primary:hover { background: var(--accent-2); border-color: var(--accent-2); }
+
+.filters { display: flex; gap: 8px; flex-wrap: wrap; padding: 18px 0; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.chip b {
+  font-weight: 600;
+  font-size: 12px;
+  padding: 1px 7px;
+  background: var(--surface-2);
+  border-radius: 999px;
+}
+.chip:hover { color: var(--text); border-color: var(--muted); }
+.chip.is-active { background: var(--accent); border-color: var(--accent); color: #0e0f13; }
+.chip.is-active b { background: rgba(14, 15, 19, 0.18); color: #0e0f13; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 18px;
+}
+
+.card__del {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: rgba(14, 15, 19, 0.55);
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  text-shadow: none;
+  transition: background 0.15s;
+}
+.card__del:hover { background: var(--danger); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; }
+.tag {
+  padding: 2px 9px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.world select {
+  padding: 7px 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.world select:focus { outline: none; border-color: var(--accent); }
+.card__status.is-watching  { color: #6fd3ff; }
+.card__status.is-planned   { color: #ffd166; }
+.card__status.is-completed { color: #6fe3a1; }
+
+.progress, .bar {
+  height: 4px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress i, .bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.2s;
+}
+
+.counter { display: flex; align-items: center; gap: 6px; }
+.counter__value { flex: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.counter__value small { color: var(--muted); font-weight: 400; margin-left: 4px; }
+
+.mini {
+  min-width: 38px;
+  padding: 6px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.mini:hover:not(:disabled) { border-color: var(--accent); }
+.mini--accent { background: var(--accent); border-color: var(--accent); color: #0e0f13; }
+.mini--accent:hover:not(:disabled) { background: var(--accent-2); border-color: var(--accent-2); }
+.mini:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.rating {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.empty { padding: 60px 0; text-align: center; color: var(--muted); }
+
+.modal {
+  width: min(440px, calc(100% - 32px));
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--text);
+}
+.modal::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(3px); }
+.form { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+.form h2 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.form label small { font-weight: 400; }
+.form input, .form select {
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+.form input:focus, .form select:focus { outline: none; border-color: var(--accent); }
+.form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form__error { margin: 0; color: var(--danger); font-size: 13px; }
+.form__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+
+.home-hero { padding: 40px 0 8px; }
+.home-hero h1 { margin: 0 0 12px; font-size: clamp(30px, 5vw, 46px); line-height: 1.1; letter-spacing: -0.03em; }
+.home-hero p { margin: 0; max-width: 560px; color: var(--muted); font-size: 17px; }
+.section-title { margin: 36px 0 14px; font-size: 20px; letter-spacing: -0.01em; }
+.section-hint { margin: -8px 0 14px; color: var(--muted); }
+
+.back { display: inline-block; margin: 24px 0 14px; color: var(--muted); text-decoration: none; }
+.back:hover { color: var(--text); }
+.panel {
+  margin: 18px 0;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.panel__top { display: flex; justify-content: space-between; margin-bottom: 12px; color: var(--muted); }
+.panel__top strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.panel__ctrl { display: flex; align-items: center; gap: 12px; }
+.panel__ctrl input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+.tabs { display: flex; gap: 6px; margin: 22px 0 16px; border-bottom: 1px solid var(--border); }
+.tab {
+  padding: 10px 16px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.tab:hover { color: var(--text); }
+.tab.is-active { color: var(--text); border-bottom-color: var(--accent); }
+
+.note { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+
+.chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.char {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.char h3 { margin: 0; font-size: 16px; }
+.char small { display: block; color: var(--muted); }
+.char p { margin: 8px 0 0; color: var(--text); font-size: 14px; }
+.role {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 9px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  color: var(--accent-2);
+  font-size: 12px;
+}
+.char.is-locked { opacity: 0.55; border-style: dashed; }
+.char.is-locked p { color: var(--muted); }
+
+.rels, .terms { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.rel, .term {
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.rel b { font-weight: 600; }
+.rel i { margin: 0 10px; color: var(--accent); font-style: normal; }
+.rel p, .term p { margin: 8px 0 0; color: var(--muted); }
+.term h3 { margin: 0; font-size: 16px; }
+
+.world {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  aspect-ratio: 2 / 3;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.world:hover { transform: translateY(-2px); border-color: var(--accent); }
+.world__main {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: inherit;
+  text-decoration: none;
+}
+.world__cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: start center;
+  padding-top: 14%;
+  font-size: 72px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.3);
+}
+.world__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 56px 14px 14px;
+  background: linear-gradient(180deg, rgba(14, 15, 19, 0) 0%, rgba(14, 15, 19, 0.88) 40%, rgba(14, 15, 19, 0.97) 100%);
+}
+.world__title { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.world__title a { color: inherit; text-decoration: none; }
+.world__title a:hover { text-decoration: underline; }
+.world__sub {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #d6d8e2;
+  font-size: 14px;
+}
+.world__meta { color: var(--muted); font-size: 13px; }
+.world.soon { opacity: 0.85; }
+.world--mine { aspect-ratio: auto; min-height: 470px; }
+.world--mine .world__body { gap: 12px; }
+.world select {
+  padding: 7px 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.bar-label { display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--muted); font-size: 12px; }
+
+.fav {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: rgba(14, 15, 19, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: border-color 0.15s, color 0.15s;
+}
+.fav:hover { border-color: var(--accent); }
+.fav.is-on { color: #ffd166; border-color: #ffd166; }
+
+.hero {
+  position: relative;
+  padding: 32px 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.hero.has-cover { min-height: 300px; display: flex; flex-direction: column; justify-content: flex-end; padding-right: 220px; }
+.hero h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 40px); letter-spacing: -0.02em; }
+.hero p { margin: 0 0 16px; max-width: 640px; color: rgba(255, 255, 255, 0.88); }
+.hero .tag { background: rgba(0, 0, 0, 0.3); color: #fff; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.hero__poster {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  aspect-ratio: 2 / 3;
+  border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+}
+
+.avatar {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: #fff;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+}
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.relmap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: radial-gradient(circle at 50% 35%, #1a1c26 0%, var(--bg) 75%);
+  overflow: hidden;
+}
+.relmap svg { display: block; width: 100%; height: auto; }
+.edge { stroke: #3a3d4c; stroke-width: 1.5; transition: stroke 0.15s, opacity 0.15s; }
+.edge.is-on { stroke: var(--accent); stroke-width: 3; }
+.edge.is-dim { opacity: 0.12; }
+.node { cursor: pointer; outline: none; transition: opacity 0.15s; }
+.node .ring { fill: var(--surface-2); stroke: #3a3d4c; stroke-width: 2; transition: stroke 0.15s; }
+.node:hover .ring { stroke: var(--accent-2); }
+.node:focus-visible .ring { stroke: #fff; }
+.node.is-rel .ring { stroke: var(--accent-2); stroke-width: 3; }
+.node.is-sel .ring { stroke: var(--accent); stroke-width: 4; filter: drop-shadow(0 0 8px var(--accent)); }
+.node.is-dim { opacity: 0.22; }
+.node .glyph { fill: #fff; font-size: 16px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.node .label {
+  fill: var(--text);
+  font-size: 12px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #0e0f13;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.relpanel {
+  margin-top: 14px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.relpanel__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.relpanel h3 { margin: 0; font-size: 17px; }
+.relpanel .note { margin: 8px 0 0; }
+.relpanel__text { margin: 12px 0 0; color: var(--text); }
+.pair { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pair i { color: var(--accent); font-style: normal; }
+.relitems, .relsteps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.relitem {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.relitem:hover { border-color: var(--accent); }
+.relitem b { display: block; }
+.relitem span, .relsteps span { color: var(--muted); font-size: 14px; }
+.relsteps li { padding: 10px 12px; background: var(--surface-2); border-radius: 10px; font-size: 14px; }
+.avatar--sm { width: 36px; height: 36px; font-size: 15px; }
+
+.empty .btn { display: inline-block; margin-top: 14px; text-decoration: none; }
+
+@media (max-width: 560px) {
+  .topbar__inner { gap: 12px; }
+  .logo { font-size: 20px; }
+  .toolbar { flex-wrap: wrap; }
+  .search { flex-basis: 100%; }
+  .btn--primary { margin-left: auto; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .world__cover { font-size: 48px; }
+  .world__body { padding: 44px 10px 10px; gap: 8px; }
+  .world__title { font-size: 14px; }
+  .world__sub { font-size: 12px; -webkit-line-clamp: 2; line-clamp: 2; }
+  .world__meta { display: none; }
+  .world--mine { min-height: 440px; }
+  .counter__value { white-space: nowrap; }
+  .counter__value small { display: none; }
+  .hero__poster { display: none; }
+  .hero.has-cover { padding-right: 24px; }
+}
+@media (max-width: 380px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="container topbar__inner">
+    <a class="logo" href="#/">Animeria<span>.</span></a>
+    <nav class="nav">
+      <a href="#/" data-nav="catalog">Каталог</a>
+      <a href="#/list" data-nav="list">Мой список</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <div id="app"></div>
+
+  <section id="tracker" hidden>
+    <div class="toolbar">
+      <input class="search" id="search" type="search" placeholder="Поиск по названию" autocomplete="off">
+      <button class="btn btn--primary" id="addBtn" type="button">+ Добавить</button>
+    </div>
+    <div class="filters" id="filters">
+      <button class="chip is-active" data-filter="all" type="button">Все <b>0</b></button>
+      <button class="chip" data-filter="watching" type="button">Смотрю <b>0</b></button>
+      <button class="chip" data-filter="planned" type="button">В планах <b>0</b></button>
+      <button class="chip" data-filter="completed" type="button">Просмотрено <b>0</b></button>
+    </div>
+    <div class="grid" id="list"></div>
+    <div class="empty" id="empty" hidden></div>
+  </section>
+</main>
+
+<dialog class="modal" id="modal">
+  <form class="form" id="form">
+    <h2>Добавить аниме</h2>
+    <label>Название
+      <input id="fTitle" type="text" maxlength="120" autocomplete="off">
+    </label>
+    <label>Жанры <small>через запятую</small>
+      <input id="fGenres" type="text" placeholder="Экшен, Драма" autocomplete="off">
+    </label>
+    <div class="form__row">
+      <label>Серий
+        <input id="fTotal" type="number" min="1" value="12">
+      </label>
+      <label>Статус
+        <select id="fStatus">
+          <option value="planned">В планах</option>
+          <option value="watching">Смотрю</option>
+          <option value="completed">Просмотрено</option>
+        </select>
+      </label>
+    </div>
+    <p class="form__error" id="formError" hidden></p>
+    <div class="form__actions">
+      <button class="btn" id="cancelBtn" type="button">Отмена</button>
+      <button class="btn btn--primary" type="submit">Добавить</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+
+  const STATUS_LABELS = {
+    watching: 'Смотрю',
+    planned: 'В планах',
+    completed: 'Просмотрено',
+  };
+  const LS_LIST = 'animeria.v2';
+  const LS_OLD = 'animeria.v1';
+  const LS_PROGRESS = 'lore.progress.v1';
+  const LS_VOTES = 'lore.votes.v1';
+  const OLD_SEED = ['Frieren: Провожающая в последний путь', 'Steins;Gate', 'Cowboy Bebop', 'Mob Psycho 100', 'Death Note', 'Vinland Saga'];
+
+  const DATA = [
+    {
+      id: 'death-note',
+      title: 'Death Note',
+      tagline: 'Тетрадь, которая убивает. Гений, который решил судить мир.',
+      desc: 'Лайт Ягами — лучший ученик школы, которому смертельно скучно жить. Всё меняется, когда на землю падает тетрадь из другого мира: имя, вписанное в неё, приводит к смерти человека. Лайт решает очистить мир от преступников, и в ответ на сцену выходит L — детектив, о котором никто ничего не знает. Психологическая дуэль на 37 серий, где каждый ход просчитан на три шага вперёд.',
+      studio: 'Madhouse',
+      year: 2006,
+      total: 37,
+      genres: ['Детектив', 'Триллер', 'Сверхъестественное'],
+      hue: 275,
+      cover: 'DeathNotes/DeathNote.jpg',
+      characters: [
+        { id: 'light', name: 'Лайт Ягами', alt: '夜神月', role: 'Главный герой', ep: 1, img: 'DeathNotes/LightYagami.jpg', text: 'Блестящий школьник, которому в руки попадает необычная тетрадь.' },
+        { id: 'ryuk', name: 'Рюк', alt: 'リューク', role: 'Шинигами', ep: 1, img: 'DeathNotes/Ryuk.jpg', text: 'Существо из мира смерти, скучающее по человеческим развлечениям. Любит яблоки.' },
+        { id: 'l', name: 'L', alt: 'エル', role: 'Детектив', ep: 2, img: 'DeathNotes/L.jpg', text: 'Загадочный сыщик, возглавляющий расследование. Личность скрыта от публики.' },
+        { id: 'soichiro', name: 'Соитиро Ягами', alt: '夜神総一郎', role: 'Полицейский', ep: 2, img: 'DeathNotes/Soichiro Yagami 04.jpg', text: 'Руководитель отдела полиции, занятого громким делом.' },
+        { id: 'watari', name: 'Ватари', alt: 'ワタリ', role: 'Помощник L', ep: 3, img: 'DeathNotes/Watari.jpg', text: 'Пожилой джентльмен, доверенное лицо детектива L.' },
+        { id: 'misa', name: 'Мису Амане', alt: '弥海砂', role: 'Модель', ep: 15, img: 'DeathNotes/MisaAmane.jpg', text: 'Популярная модель и преданная поклонница Киры.' },
+        { id: 'sayu', name: 'Саю Ягами', alt: '夜神粧裕', role: 'Сестра Лайта', ep: 1, img: 'DeathNotes/SayuYagami.jpg', text: 'Младшая сестра Лайта, обычная школьница, не подозревающая о тайне брата.' },
+        { id: 'sachiko', name: 'Сатико Ягами', alt: '夜神幸子', role: 'Мать Лайта', ep: 1, img: 'DeathNotes/SatikoYagamy.jpg', text: 'Мать семьи Ягами, заботливая домохозяйка.' },
+        { id: 'lind', name: 'Линд Л. Тейлор', alt: 'リンド・L・テイラー', role: 'Преступник', ep: 2, img: 'DeathNotes/LindLTaylor.jpg', text: 'Заключённый, которого L использует для проверки возможностей Киры.' },
+        { id: 'penber', name: 'Рэй Пенбер', alt: 'レイ・ペンバー', role: 'Агент ФБР', ep: 3, img: 'DeathNotes/RayPenber.jpg', text: 'Агент ФБР, отправленный в Японию для расследования дела Киры.' },
+        { id: 'naomi', name: 'Наоми Мисора', alt: '南空ナオミ', role: 'Бывший агент ФБР', ep: 5, img: 'DeathNotes/NaomiMisora.jpg', text: 'Невеста Рэя Пенбера, начинающая собственное расследование.' },
+        { id: 'matsuda', name: 'Тота Мацуда', alt: '松田桃太', role: 'Полицейский', ep: 4, img: 'DeathNotes/TotaMatsuda.jpg', text: 'Самый молодой и простодушный член следственной группы.' },
+        { id: 'aizawa', name: 'Сюити Аидзава', alt: '相沢周市', role: 'Полицейский', ep: 4, img: 'DeathNotes/aidzava.jpg', text: 'Опытный детектив, коллега Соитиро Ягами.' },
+        { id: 'mogi', name: 'Каньдзо Моги', alt: '模木完造', role: 'Полицейский', ep: 4, img: 'DeathNotes/Moggi.jpg', text: 'Молчаливый и исполнительный член следственной группы.' },
+        { id: 'ide', name: 'Хидэки Идэ', alt: '伊出英基', role: 'Полицейский', ep: 4, img: 'DeathNotes/HidekiIde.jpg', text: 'Детектив следственной группы, выполняющий поручения L.' },
+        { id: 'ukita', name: 'Хирокадзу Укита', alt: '宇生田広一', role: 'Полицейский', ep: 5, img: 'DeathNotes/Hirokadzu.jpg', text: 'Детектив, участвующий в первых расследованиях дела Киры.' },
+        { id: 'rem', name: 'Рэм', alt: 'レム', role: 'Шинигами', ep: 15, img: 'DeathNotes/Rem.jpg', text: 'Шинигами, покровительствующая Мису и дорожащая ею.' },
+        { id: 'gelus', name: 'Гелус', alt: 'ジェラス', role: 'Шинигами', ep: 15, img: 'DeathNotes/Helyos.jpg', text: 'Шинигами, связанный с прошлым Мису.' },
+        { id: 'higuchi', name: 'Кёсукэ Хигути', alt: '', role: 'Сотрудник «Ёцубы»', ep: 17, img: 'DeathNotes/kesuke.jpg', text: 'Сотрудник компании «Ёцуба», получивший тетрадь смерти.' },
+        { id: 'namikawa', name: 'Рэйдзи Намикава', alt: '', role: 'Руководитель «Ёцубы»', ep: 17, img: 'DeathNotes/ReydziNamikava.jpg', text: 'Один из влиятельных людей «Ёцубы».' },
+        { id: 'kida', name: 'Масахико Кида', alt: '', role: 'Руководитель «Ёцубы»', ep: 17, img: 'DeathNotes/MasahikoKida.jpg', text: 'Член совета «Ёцубы».' },
+        { id: 'mido', name: 'Синго Мидо', alt: '', role: 'Руководитель «Ёцубы»', ep: 17, img: 'DeathNotes/singoMido.jpg', text: 'Участник тайных собраний «Ёцубы».' },
+        { id: 'ooi', name: 'Такэси Оои', alt: '', role: 'Руководитель «Ёцубы»', ep: 17, img: 'DeathNotes/TakesiOoi.jpg', text: 'Член руководства «Ёцубы».' },
+        { id: 'hatori', name: 'Араёси Хатори', alt: '', role: 'Руководитель «Ёцубы»', ep: 17, img: 'DeathNotes/ArayoshiHatori.jpg', text: 'Член руководства «Ёцубы».' },
+        { id: 'sidoh', name: 'Сидо', alt: 'シドウ', role: 'Шинигами', ep: 25, img: 'DeathNotes/Sido.jpg', text: 'Шинигами, потерявший тетрадь и оказавшийся в мире людей.' },
+        { id: 'mikami', name: 'Тэру Миками', alt: '魅上照', role: 'Прокурор', ep: 26, img: 'DeathNotes/TeruMikami.jpg', text: 'Молодой прокурор, фанатично преданный идее справедливости.' },
+        { id: 'takada', name: 'Киёми Такада', alt: '高田清美', role: 'Журналистка', ep: 26, img: 'DeathNotes/KiemiTokada.jpg', text: 'Телеведущая и соратница Лайта.' },
+        { id: 'near', name: 'Ниа', alt: 'ニア', role: 'Преемник L', ep: 26, img: 'DeathNotes/Nia.jpg', text: 'Юный гений из приюта Уэммиса, продолжающий дело L.' },
+        { id: 'mello', name: 'Мелло', alt: 'メロ', role: 'Преемник L', ep: 26, img: 'DeathNotes/Mello.jpg', text: 'Импульсивный и амбициозный преемник L.' },
+        { id: 'roger', name: 'Роджер Рувиэ', alt: 'ロジャー・ラヴィ', role: 'Директор приюта', ep: 26, img: 'DeathNotes/RogerRuvie.jpg', text: 'Руководитель приюта Уэммиса.' },
+        { id: 'halle', name: 'Хэлл Лидонер', alt: 'ハル・リドナー', role: 'Агент SPK', ep: 28, img: 'DeathNotes/HalleLidner.jpg', text: 'Агент специального подразделения Ниа.' },
+        { id: 'rester', name: 'Энтони Рестер', alt: 'アンソニー・レスター', role: 'Агент SPK', ep: 32, img: 'DeathNotes/EntoniRester.jpg', text: 'Член команды Ниа.' },
+        { id: 'gevanni', name: 'Стивен Гевани', alt: '', role: 'Агент SPK', ep: 32, img: 'DeathNotes/StivenJowanni.jpg', text: 'Член команды Ниа.' },
+        { id: 'matt', name: 'Мэтт', alt: 'マット', role: 'Помощник Мелло', ep: 29, img: 'DeathNotes/Matt.jpg', text: 'Друг и сообщник Мелло.' },
+        { id: 'ross', name: 'Род Росс', alt: 'ロッド・ロス', role: 'Мафиози', ep: 30, img: 'DeathNotes/Rod.jpg', text: 'Босс мафии, с которым сотрудничает Мелло.' },
+      ],
+      relations: [
+        { a: 'light', b: 'ryuk', ep: 1, text: 'Рюк следует за Лайтом и с интересом наблюдает за его делами.' },
+        { a: 'light', b: 'l', ep: 2, text: 'Противники: интеллектуальная дуэль двух умов.' },
+        { a: 'soichiro', b: 'light', ep: 2, text: 'Отец и сын. Соитиро ведёт дело о Кире.' },
+        { a: 'sayu', b: 'light', ep: 1, text: 'Брат и сестра.' },
+        { a: 'sachiko', b: 'light', ep: 1, text: 'Мать и сын.' },
+        { a: 'sayu', b: 'soichiro', ep: 2, text: 'Отец и дочь.' },
+        { a: 'sachiko', b: 'soichiro', ep: 2, text: 'Муж и жена.' },
+        { a: 'sachiko', b: 'sayu', ep: 1, text: 'Мать и дочь.' },
+        { a: 'soichiro', b: 'l', ep: 2, text: 'Соитиро и его отдел помогают L в расследовании.' },
+        { a: 'watari', b: 'l', ep: 3, text: 'Ватари помогает L и держит связь с полицией.' },
+        { a: 'lind', b: 'l', ep: 2, text: 'L использует заключённого, чтобы проверить возможности Киры.' },
+        { a: 'penber', b: 'l', ep: 3, text: 'Агент ФБР участвует в расследовании L.' },
+        { a: 'penber', b: 'naomi', ep: 5, text: 'Жених и невеста.' },
+        { a: 'matsuda', b: 'soichiro', ep: 4, text: 'Коллеги по следственной группе.' },
+        { a: 'aizawa', b: 'soichiro', ep: 4, text: 'Коллеги по следственной группе.' },
+        { a: 'mogi', b: 'soichiro', ep: 4, text: 'Коллеги по следственной группе.' },
+        { a: 'ide', b: 'soichiro', ep: 4, text: 'Коллеги по следственной группе.' },
+        { a: 'ukita', b: 'soichiro', ep: 5, text: 'Коллеги по следственной группе.' },
+        { a: 'misa', b: 'light', ep: 15, text: 'Мису выходит на связь с Лайтом.' },
+        { a: 'rem', b: 'misa', ep: 15, text: 'Рэм защищает Мису.' },
+        { a: 'gelus', b: 'misa', ep: 15, text: 'Гелус передал Мису тетрадь смерти.' },
+        { a: 'rem', b: 'gelus', ep: 15, text: 'Друзья среди шинигами.' },
+        { a: 'namikawa', b: 'higuchi', ep: 17, text: 'Руководитель «Ёцубы», где работает Хигути.' },
+        { a: 'kida', b: 'higuchi', ep: 17, text: 'Руководитель «Ёцубы», где работает Хигути.' },
+        { a: 'mido', b: 'higuchi', ep: 17, text: 'Руководитель «Ёцубы», где работает Хигути.' },
+        { a: 'ooi', b: 'higuchi', ep: 17, text: 'Руководитель «Ёцубы», где работает Хигути.' },
+        { a: 'hatori', b: 'higuchi', ep: 17, text: 'Руководитель «Ёцубы», где работает Хигути.' },
+        { a: 'mikami', b: 'light', ep: 26, text: 'Миками становится последователем Киры.' },
+        { a: 'takada', b: 'light', ep: 26, text: 'Такада помогает Кире.' },
+        { a: 'sidoh', b: 'mikami', ep: 26, text: 'Тетрадь Сидо оказывается у Миками.' },
+        { a: 'near', b: 'l', ep: 26, text: 'Ниа — преемник L и продолжает его дело.' },
+        { a: 'mello', b: 'l', ep: 26, text: 'Мелло — преемник L, не желающий уступать Ниа.' },
+        { a: 'mello', b: 'near', ep: 26, text: 'Соперники за звание преемника L.' },
+        { a: 'roger', b: 'near', ep: 26, text: 'Роджер руководил приютом, где вырос Ниа.' },
+        { a: 'roger', b: 'mello', ep: 26, text: 'Роджер руководил приютом, где вырос Мелло.' },
+        { a: 'roger', b: 'watari', ep: 26, text: 'Ватари основал приют, которым руководит Роджер.' },
+        { a: 'halle', b: 'near', ep: 28, text: 'Хэлл — агент SPK, работающий на Ниа.' },
+        { a: 'matt', b: 'mello', ep: 29, text: 'Друзья и сообщники.' },
+        { a: 'ross', b: 'mello', ep: 30, text: 'Мелло сотрудничает с боссом мафии.' },
+        { a: 'rester', b: 'near', ep: 32, text: 'Член команды SPK Ниа.' },
+        { a: 'gevanni', b: 'near', ep: 32, text: 'Член команды SPK Ниа.' },
+      ],
+      glossary: [
+        { term: 'Тетрадь смерти', ep: 1, text: 'Тетрадь, имя из которой приводит к смерти человека.' },
+        { term: 'Шинигами', ep: 1, text: 'Существа из мира смерти, владельцы тетрадей.' },
+        { term: 'Кира', ep: 2, text: 'Прозвище, которое общество дало таинственному убийце.' },
+        { term: 'Следственная группа', ep: 4, text: 'Группа полицейских, работающих с L над делом Киры.' },
+        { term: 'Ёцуба', ep: 17, text: 'Корпорация, связанная с делом Киры.' },
+        { term: 'Приют Уэммиса', ep: 26, text: 'Приют, где воспитывают преемников L.' },
+        { term: 'SPK', ep: 28, text: 'Специальное подразделение Ниа.' },
+      ],
+    },
+    {
+      id: 'cowboy-bebop',
+      title: 'Cowboy Bebop',
+      tagline: 'Джаз, долги и охота за головами среди звёзд.',
+      desc: '2071 год. Человечество расселилось по Солнечной системе, а закон давно не справляется с преступностью. Экипаж корабля «Бибоп» — Спайк, Джет, Фэй и пара совсем уж странных попутчиков — ловит преступников ради наград и вечно сидит без денег. Каждая серия звучит как отдельный жанр, от вестерна до нуара, под легендарный саундтрек Ёко Канно. Но прошлое, от которого бегут герои, ещё напомнит о себе.',
+      studio: 'Sunrise',
+      year: 1998,
+      total: 26,
+      genres: ['Экшен', 'Фантастика', 'Нуар'],
+      hue: 28,
+      cover: '',
+      characters: [
+        { id: 'spike', name: 'Спайк Спигел', alt: 'スパイク・スピーゲル', role: 'Охотник за головами', ep: 1, img: '', text: 'Ленивый на вид боец с загадочным прошлым.' },
+        { id: 'jet', name: 'Джет Блэк', alt: 'ジェット・ブラック', role: 'Капитан «Бибопа»', ep: 1, img: '', text: 'Бывший полицейский, хозяин корабля и напарник Спайка.' },
+        { id: 'faye', name: 'Фэй Валентайн', alt: 'フェイ・ヴァレンタイン', role: 'Охотница за головами', ep: 2, img: '', text: 'Азартная и хитрая, вечно в долгах.' },
+        { id: 'vicious', name: 'Вишес', alt: 'ヴィシャス', role: 'Член синдиката', ep: 5, img: '', text: 'Опасный человек из «Красного Дракона», связанный с прошлым Спайка.' },
+        { id: 'ed', name: 'Эдвард', alt: 'エドワード', role: 'Хакер', ep: 9, img: '', text: 'Юная хакерша с необычным взглядом на мир.' },
+        { id: 'ein', name: 'Эйн', alt: 'アイン', role: 'Корги', ep: 9, img: '', text: 'Умный пёс с неожиданными талантами.' },
+      ],
+      relations: [
+        { a: 'spike', b: 'jet', ep: 1, text: 'Напарники: делят корабль и награды.' },
+        { a: 'spike', b: 'faye', ep: 2, text: 'Соперничают за добычу.' },
+        { a: 'spike', b: 'vicious', ep: 5, text: 'Связаны общим прошлым.' },
+        { a: 'ed', b: 'spike', ep: 9, text: 'Эдвард появляется на борту «Бибопа».' },
+      ],
+      glossary: [
+        { term: 'Бибоп', ep: 1, text: 'Космический корабль, дом команды.' },
+        { term: 'Охотник за головами', ep: 1, text: 'Профессия: ловить преступников ради награды.' },
+        { term: 'Вуны', ep: 1, text: 'Денежная единица, в которой назначаются награды.' },
+        { term: 'Красный Дракон', ep: 5, text: 'Влиятельный преступный синдикат.' },
+      ],
+    },
+    {
+      id: 'steins-gate',
+      title: 'Steins;Gate',
+      tagline: 'Одно сообщение в прошлое меняет всё.',
+      desc: 'Ринтаро Окабэ зовёт себя безумным учёным и вместе с друзьями мастерит нелепые гаджеты в тесной лаборатории Акихабары. Однажды их странная микроволновка начинает отправлять сообщения в прошлое, и безобидный эксперимент перерастает в гонку со временем, где у каждого решения своя цена. Медленный, уютный старт, после которого невозможно оторваться.',
+      studio: 'White Fox',
+      year: 2011,
+      total: 24,
+      genres: ['Фантастика', 'Триллер', 'Драма'],
+      hue: 195,
+      cover: '',
+      characters: [
+        { id: 'okabe', name: 'Ринтаро Окабэ', alt: '岡部倫太郎', role: 'Главный герой', ep: 1, img: '', text: 'Студент, называющий себя безумным учёным Хоурином Кёмой.' },
+        { id: 'kurisu', name: 'Курису Макисэ', alt: '牧瀬紅莉栖', role: 'Учёный', ep: 1, img: '', text: 'Юная нейробиолог, чьё мнение редко совпадает с мнением Окабэ.' },
+        { id: 'mayuri', name: 'Маюри Сиина', alt: '椎名まゆり', role: 'Подруга детства', ep: 1, img: '', text: 'Добрая подруга Окабэ, помогающая лаборатории.' },
+        { id: 'daru', name: 'Итару Хашида', alt: '橋田至', role: 'Хакер', ep: 1, img: '', text: 'Талантливый программист, которого все зовут Дару.' },
+      ],
+      relations: [
+        { a: 'okabe', b: 'kurisu', ep: 1, text: 'Первая встреча, из которой вырастает долгая история.' },
+        { a: 'okabe', b: 'mayuri', ep: 1, text: 'Друзья детства.' },
+        { a: 'okabe', b: 'daru', ep: 1, text: 'Соратники по лаборатории.' },
+      ],
+      glossary: [
+        { term: 'Лаборатория будущих гаджетов', ep: 1, text: 'Тайная лаборатория Окабэ в Акихабаре.' },
+        { term: 'Хоурин Кёма', ep: 1, text: 'Псевдоним, под которым выступает Окабэ.' },
+        { term: 'Организация', ep: 1, text: 'Враждебная структура, о которой Окабэ постоянно говорит.' },
+      ],
+    },
+  ];
+
+  const SOON = [
+    { id: 'fma', title: 'Fullmetal Alchemist: Brotherhood', meta: '64 серии · Аместрис', hue: 8, cover: '' },
+    { id: 'aot', title: 'Attack on Titan', meta: '4 сезона · Парадиз', hue: 150, cover: '' },
+    { id: 'frieren', title: 'Frieren', meta: '28 серий · Королевство людей', hue: 220, cover: '' },
+  ];
+
+  const worlds = new Map(DATA.map((w) => [w.id, w]));
+
+  function readJSON(key) {
+    try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+  }
+  function write(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { }
+  }
+  function readObject(key) {
+    const v = readJSON(key);
+    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  }
+  function readArray(key) {
+    const v = readJSON(key);
+    return Array.isArray(v) ? v : null;
+  }
+
+  const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+  const toInt = (v) => Math.floor(Number(v)) || 0;
+
+  const progress = readObject(LS_PROGRESS);
+  const votes = readObject(LS_VOTES);
+
+  const getP = (w) => clamp(toInt(progress[w.id]), 0, w.total);
+  const coverOf = (w) => cleanUrl(w.cover);
+  const charImg = (w, c) => cleanUrl(c.img);
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function cleanUrl(v) {
+    const s = String(v || '').trim();
+    if (!s) return '';
+    try {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^https?:/i.test(s)) return '';
+      const u = new URL(s, document.baseURI);
+      return u.href.replace(/'/g, '%27').replace(/"/g, '%22').replace(/\\/g, '%5C');
+    } catch (e) { return ''; }
+  }
+
+  function hashHue(str) {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 360;
+    return h;
+  }
+  const gradient = (h) => `linear-gradient(135deg, hsl(${h} 55% 40%), hsl(${(h + 45) % 360} 60% 22%))`;
+
+  function bgStyle(url, hue, overlay, pos) {
+    const layers = [];
+    if (overlay) layers.push(overlay);
+    if (url) layers.push(`url('${url}') ${pos || 'center'} / cover no-repeat`);
+    layers.push(gradient(hue));
+    return esc(`background: ${layers.join(', ')};`);
+  }
+  const HERO_OVERLAY = 'linear-gradient(90deg, rgba(14,15,19,0.92) 0%, rgba(14,15,19,0.6) 55%, rgba(14,15,19,0.15) 100%)';
+
+  function plural(n, one, few, many) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
+  const initial = (s) => (String(s).trim().charAt(0) || '?').toUpperCase();
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function normalize(a) {
+    if (!a || typeof a !== 'object' || typeof a.title !== 'string') return null;
+    const w = worlds.get(a.ref);
+    const total = w ? w.total : Math.max(1, toInt(a.total) || 1);
+    return {
+      id: typeof a.id === 'string' && a.id ? a.id : uid(),
+      ref: w ? w.id : '',
+      title: a.title,
+      genres: Array.isArray(a.genres) ? a.genres.map(String) : [],
+      total,
+      watched: w ? getP(w) : clamp(toInt(a.watched), 0, total),
+      status: STATUS_LABELS[a.status] ? a.status : 'planned',
+      rating: clamp(toInt(a.rating), 0, 10),
+    };
+  }
+
+  function loadList() {
+    const own = readArray(LS_LIST);
+    if (own) return own.map(normalize).filter(Boolean);
+    const old = readArray(LS_OLD) || [];
+    const kept = old.map(normalize).filter((a) => a && !OLD_SEED.includes(a.title));
+    write(LS_LIST, kept);
+    return kept;
+  }
+
+  let items = loadList();
+  let filter = 'all';
+  let query = '';
+  let worldTab = 'chars';
+  let relSel = [];
+  let refreshWorld = null;
+
+  const save = () => write(LS_LIST, items);
+  const inList = (id) => items.some((a) => a.ref === id);
+
+  function syncStatus(a, delta) {
+    if (a.watched >= a.total) a.status = 'completed';
+    else if (delta > 0 && a.status === 'planned') a.status = 'watching';
+    else if (a.status === 'completed') a.status = 'watching';
+  }
+
+  function setWatched(a, n) {
+    const next = clamp(n, 0, a.total);
+    const delta = next - a.watched;
+    a.watched = next;
+    if (a.ref) {
+      progress[a.ref] = next;
+      write(LS_PROGRESS, progress);
+    }
+    syncStatus(a, delta);
+  }
+
+  function setWorldProgress(w, n) {
+    const next = clamp(n, 0, w.total);
+    const a = items.find((x) => x.ref === w.id);
+    if (a) {
+      setWatched(a, next);
+      save();
+    } else {
+      progress[w.id] = next;
+      write(LS_PROGRESS, progress);
+    }
+  }
+
+  function toggleList(w) {
+    const i = items.findIndex((a) => a.ref === w.id);
+    if (i >= 0) {
+      items.splice(i, 1);
+    } else {
+      const p = getP(w);
+      items.unshift({
+        id: uid(),
+        ref: w.id,
+        title: w.title,
+        genres: w.genres.slice(),
+        total: w.total,
+        watched: p,
+        status: p >= w.total ? 'completed' : p > 0 ? 'watching' : 'planned',
+        rating: 0,
+      });
+    }
+    save();
+  }
+
+  const $ = (sel) => document.querySelector(sel);
+  const app = $('#app');
+  const tracker = $('#tracker');
+  const listEl = $('#list');
+  const emptyEl = $('#empty');
+  const searchEl = $('#search');
+  const filtersEl = $('#filters');
+  const modal = $('#modal');
+  const form = $('#form');
+  const formError = $('#formError');
+
+  function worldCardHTML(w) {
+    const p = getP(w);
+    const pct = Math.round((p / w.total) * 100);
+    const fav = inList(w.id);
+    const url = coverOf(w);
+    return `
+      <article class="world">
+        <a class="world__main" href="#/anime/${w.id}" aria-label="${esc(w.title)}">
+          <div class="world__cover" style="${bgStyle(url, w.hue)}">${url ? '' : esc(initial(w.title))}</div>
+          <div class="world__body">
+            <h3 class="world__title">${esc(w.title)}</h3>
+            <div class="world__sub">${esc(w.tagline)}</div>
+            <div class="world__meta">${w.characters.length} ${plural(w.characters.length, 'герой', 'героя', 'героев')} · ${w.total} ${plural(w.total, 'серия', 'серии', 'серий')}</div>
+            <div>
+              <div class="bar-label"><span>Ваш прогресс</span><span>${p} / ${w.total}</span></div>
+              <div class="bar"><i style="width:${pct}%"></i></div>
+            </div>
+          </div>
+        </a>
+        <button class="fav${fav ? ' is-on' : ''}" data-fav="${w.id}" type="button" aria-pressed="${fav}" aria-label="${fav ? 'Убрать из моего списка' : 'Добавить в мой список'}" title="${fav ? 'Убрать из моего списка' : 'Добавить в мой список'}">${fav ? '★' : '☆'}</button>
+      </article>`;
+  }
+
+  function renderHome() {
+    refreshWorld = null;
+    const soon = SOON.map((s) => `
+        <article class="world soon">
+          <div class="world__cover" style="${bgStyle(cleanUrl(s.cover), s.hue)}">${s.cover ? '' : esc(initial(s.title))}</div>
+          <div class="world__body">
+            <h3 class="world__title">${esc(s.title)}</h3>
+            <div class="world__meta">${esc(s.meta)}</div>
+            <button class="btn${votes[s.id] ? ' is-on' : ''}" data-vote="${s.id}" type="button">${votes[s.id] ? '✓ Вы хотите это первым' : 'Хочу первым'}</button>
+          </div>
+        </article>`).join('');
+
+    app.innerHTML = `
+      <section class="home-hero">
+        <h1>Спутники зрителя<br>к аниме</h1>
+        <p>Герои, связи и словарь без спойлеров. Открывается только то, что вы уже посмотрели. Нажмите ☆ на карточке, чтобы добавить аниме в «Мой список».</p>
+      </section>
+      <h2 class="section-title">Открытые миры</h2>
+      <div class="grid">${DATA.map(worldCardHTML).join('')}</div>
+      <h2 class="section-title">Готовятся</h2>
+      <p class="section-hint">Голосуйте, какой мир сделать следующим.</p>
+      <div class="grid">${soon}</div>`;
+  }
+
+  function avatarHTML(w, c, cls) {
+    const img = charImg(w, c);
+    return `<div class="avatar${cls ? ' ' + cls : ''}" style="${esc('background:' + gradient(hashHue(c.name)))}">${esc(c.name.charAt(0))}${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div>`;
+  }
+
+  function bfsPath(adj, from, to) {
+    const prev = new Map([[from, null]]);
+    const queue = [from];
+    while (queue.length) {
+      const u = queue.shift();
+      if (u === to) break;
+      (adj.get(u) || []).forEach((v) => {
+        if (!prev.has(v)) { prev.set(v, u); queue.push(v); }
+      });
+    }
+    if (!prev.has(to)) return null;
+    const out = [];
+    for (let x = to; x !== null; x = prev.get(x)) out.unshift(x);
+    return out;
+  }
+
+  function layoutGraph(ids, edges, W, H, pad, gapX, gapY) {
+    const n = ids.length;
+    const pos = new Map();
+    ids.forEach((id, i) => {
+      const ang = (i / n) * Math.PI * 2;
+      pos.set(id, { x: W / 2 + Math.cos(ang) * W * 0.3, y: H / 2 + Math.sin(ang) * H * 0.3 });
+    });
+    const k = Math.sqrt(((W - 2 * pad) * (H - 2 * pad)) / Math.max(n, 1)) * 0.85;
+    let t = W / 8;
+    for (let iter = 0; iter < 320; iter++) {
+      const disp = new Map(ids.map((id) => [id, { x: 0, y: 0 }]));
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const a = pos.get(ids[i]), b = pos.get(ids[j]);
+          let dx = a.x - b.x, dy = a.y - b.y;
+          let d = Math.hypot(dx, dy);
+          if (d < 0.01) { dx = 0.1 * (i + 1); dy = 0.1 * (j + 1); d = Math.hypot(dx, dy); }
+          const f = (k * k) / d;
+          const da = disp.get(ids[i]), db = disp.get(ids[j]);
+          da.x += (dx / d) * f; da.y += (dy / d) * f;
+          db.x -= (dx / d) * f; db.y -= (dy / d) * f;
+        }
+      }
+      edges.forEach((e) => {
+        const a = pos.get(e.a), b = pos.get(e.b);
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d = Math.max(Math.hypot(dx, dy), 0.01);
+        const f = (d * d) / k;
+        const da = disp.get(e.a), db = disp.get(e.b);
+        da.x -= (dx / d) * f; da.y -= (dy / d) * f;
+        db.x += (dx / d) * f; db.y += (dy / d) * f;
+      });
+      ids.forEach((id) => {
+        const p = pos.get(id), d = disp.get(id);
+        d.x += (W / 2 - p.x) * 0.03;
+        d.y += (H / 2 - p.y) * 0.03;
+        const len = Math.max(Math.hypot(d.x, d.y), 0.01);
+        const step = Math.min(len, t);
+        p.x = Math.min(W - pad, Math.max(pad, p.x + (d.x / len) * step));
+        p.y = Math.min(H - pad, Math.max(pad, p.y + (d.y / len) * step));
+      });
+      t *= 0.985;
+    }
+    for (let pass = 0; pass < 120; pass++) {
+      let moved = false;
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const a = pos.get(ids[i]), b = pos.get(ids[j]);
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const ox = gapX - Math.abs(dx), oy = gapY - Math.abs(dy);
+          if (ox <= 0 || oy <= 0) continue;
+          moved = true;
+          if (oy <= ox) {
+            const m = (oy / 2 + 0.5) * (dy >= 0 ? 1 : -1);
+            a.y -= m; b.y += m;
+          } else {
+            const m = (ox / 2 + 0.5) * (dx >= 0 ? 1 : -1);
+            a.x -= m; b.x += m;
+          }
+        }
+      }
+      ids.forEach((id) => {
+        const p = pos.get(id);
+        p.x = Math.min(W - pad, Math.max(pad, p.x));
+        p.y = Math.min(H - pad, Math.max(pad, p.y));
+      });
+      if (!moved) break;
+    }
+    return pos;
+  }
+
+  function renderWorld(w) {
+    const byId = new Map(w.characters.map((c) => [c.id, c]));
+    const url = coverOf(w);
+    const fav = inList(w.id);
+
+    app.innerHTML = `
+      <a class="back" href="#/">← Все аниме</a>
+      <section class="hero${url ? ' has-cover' : ''}" style="${bgStyle(url, w.hue, HERO_OVERLAY, 'center 25%')}">
+        ${url ? `<div class="hero__poster" style="${bgStyle(url, w.hue)}"></div>` : ''}
+        <h1>${esc(w.title)}</h1>
+        <p>${esc(w.desc)}</p>
+        <div class="tags">${w.genres.map((g) => `<span class="tag">${esc(g)}</span>`).join('')}<span class="tag">${w.year}</span><span class="tag">${esc(w.studio)}</span></div>
+        <div class="hero__actions">
+          <button class="btn btn--primary" data-fav="${w.id}" type="button">${fav ? '★ В моём списке' : '☆ В мой список'}</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__top"><span>Я посмотрел до серии</span><strong id="pVal"></strong></div>
+        <div class="panel__ctrl">
+          <button class="mini" id="pMinus" type="button" aria-label="Минус серия">−</button>
+          <input id="pRange" type="range" min="0" max="${w.total}" step="1" aria-label="Просмотрено серий">
+          <button class="mini mini--accent" id="pPlus" type="button" aria-label="Плюс серия">+1</button>
+        </div>
+      </section>
+
+      <nav class="tabs" id="tabs">
+        <button class="tab${worldTab === 'chars' ? ' is-active' : ''}" data-tab="chars" type="button">Герои</button>
+        <button class="tab${worldTab === 'rels' ? ' is-active' : ''}" data-tab="rels" type="button">Связи</button>
+        <button class="tab${worldTab === 'gloss' ? ' is-active' : ''}" data-tab="gloss" type="button">Словарь</button>
+      </nav>
+      <div id="content"></div>`;
+
+    const pVal = app.querySelector('#pVal');
+    const range = app.querySelector('#pRange');
+    const minus = app.querySelector('#pMinus');
+    const plus = app.querySelector('#pPlus');
+    const content = app.querySelector('#content');
+
+    function charsHTML(p) {
+      const open = w.characters.filter((c) => c.ep <= p).length;
+      const hint = p === 0
+        ? 'Отметьте, сколько серий вы посмотрели, и откроются герои.'
+        : `Открыто ${open} из ${w.characters.length}.`;
+      const cards = w.characters.map((c) => {
+        if (c.ep > p) {
+          return `<div class="char is-locked"><div class="avatar">?</div><div><h3>Скрыто</h3><p>Откроется по мере просмотра.</p></div></div>`;
+        }
+        return `<div class="char">
+          ${avatarHTML(w, c)}
+          <div><h3>${esc(c.name)}</h3><small>${esc(c.alt)}</small><span class="role">${esc(c.role)}</span><p>${esc(c.text)}</p></div>
+        </div>`;
+      }).join('');
+      return `<p class="note">${hint}</p><div class="chars">${cards}</div>`;
+    }
+
+    function relsHTML(p) {
+      const open = w.relations.filter((r) => r.ep <= p && byId.get(r.a).ep <= p && byId.get(r.b).ep <= p);
+      const hidden = w.relations.length - open.length;
+      if (!open.length) return `<div class="empty">Пока нет открытых связей. Продолжайте смотреть.</div>`;
+
+      const ek = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
+      const edgeMap = new Map();
+      open.forEach((r) => {
+        const key = ek(r.a, r.b);
+        const e = edgeMap.get(key) || { key, a: r.a, b: r.b, texts: [] };
+        e.texts.push(r.text);
+        edgeMap.set(key, e);
+      });
+      const edges = [...edgeMap.values()];
+      const used = new Set(edges.flatMap((e) => [e.a, e.b]));
+      const ids = w.characters.map((c) => c.id).filter((id) => used.has(id));
+
+      relSel = relSel.filter((id) => used.has(id));
+      const [s1, s2] = relSel;
+
+      const adj = new Map(ids.map((id) => [id, []]));
+      edges.forEach((e) => { adj.get(e.a).push(e.b); adj.get(e.b).push(e.a); });
+
+      const onEdges = new Set();
+      const relNodes = new Set();
+      let path = null;
+      if (s1 && !s2) {
+        edges.forEach((e) => {
+          if (e.a === s1 || e.b === s1) {
+            onEdges.add(e.key);
+            relNodes.add(e.a === s1 ? e.b : e.a);
+          }
+        });
+      } else if (s1 && s2) {
+        if (edgeMap.has(ek(s1, s2))) {
+          onEdges.add(ek(s1, s2));
+        } else {
+          path = bfsPath(adj, s1, s2);
+          if (path) {
+            for (let i = 0; i < path.length - 1; i++) onEdges.add(ek(path[i], path[i + 1]));
+            path.forEach((id) => relNodes.add(id));
+          }
+        }
+      }
+
+      const W = Math.max(300, content.clientWidth || 800);
+      const small = W < 600;
+      const R = small ? 19 : 25;
+      const H = small ? 920 : 660;
+      const pos = layoutGraph(ids, edges, W, H, R + 34, small ? 66 : 112, 2 * R + 26);
+      const anySel = relSel.length > 0;
+
+      const lines = edges.map((e) => {
+        const a = pos.get(e.a), b = pos.get(e.b);
+        const on = onEdges.has(e.key);
+        const cls = on ? ' is-on' : anySel ? ' is-dim' : '';
+        return `<line class="edge${cls}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"/>`;
+      }).join('');
+
+      const nodes = ids.map((id) => {
+        const c = byId.get(id);
+        const q = pos.get(id);
+        const img = charImg(w, c);
+        const cid = `clip-${w.id}-${id}`;
+        const cls = relSel.includes(id) ? ' is-sel' : relNodes.has(id) ? ' is-rel' : anySel ? ' is-dim' : '';
+        const label = small ? c.name.split(' ')[0] : c.name;
+        return `<g class="node${cls}" data-node="${esc(id)}" transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(c.name)}">
+          <title>${esc(c.name)}</title>
+          <clipPath id="${esc(cid)}"><circle r="${R}"/></clipPath>
+          <circle class="ring" r="${R + 3}"/>
+          <circle r="${R}" fill="hsl(${hashHue(c.name)} 45% 34%)"/>
+          <text class="glyph" dy="0.35em">${esc(c.name.charAt(0))}</text>
+          ${img ? `<image href="${esc(img)}" x="${-R}" y="${-R}" width="${R * 2}" height="${R * 2}" clip-path="url(#${esc(cid)})" preserveAspectRatio="xMidYMid slice"/>` : ''}
+          <text class="label" y="${R + 17}">${esc(label)}</text>
+        </g>`;
+      }).join('');
+
+      let panel;
+      if (s1 && !s2) {
+        const c = byId.get(s1);
+        const rows = edges
+          .filter((e) => e.a === s1 || e.b === s1)
+          .map((e) => {
+            const o = byId.get(e.a === s1 ? e.b : e.a);
+            return `<li><button class="relitem" type="button" data-pick="${esc(o.id)}">${avatarHTML(w, o, 'avatar--sm')}<div><b>${esc(o.name)}</b><span>${esc(e.texts.join(' '))}</span></div></button></li>`;
+          }).join('');
+        panel = `<div class="relpanel">
+          <div class="relpanel__head"><h3>Связи: ${esc(c.name)}</h3><button class="btn" data-clear type="button">Сбросить</button></div>
+          <p class="note">Нажмите на другого персонажа на карте или в списке, чтобы увидеть именно их отношения.</p>
+          <ul class="relitems">${rows}</ul>
+        </div>`;
+      } else if (s1 && s2) {
+        const a = byId.get(s1), b = byId.get(s2);
+        const direct = edgeMap.get(ek(s1, s2));
+        let body;
+        if (direct) {
+          body = direct.texts.map((t) => `<p class="relpanel__text">${esc(t)}</p>`).join('');
+        } else if (path) {
+          const names = path.map((id) => esc(byId.get(id).name)).join(' → ');
+          const steps = path.slice(0, -1).map((id, i) => {
+            const e = edgeMap.get(ek(id, path[i + 1]));
+            return `<li><b>${esc(byId.get(id).name)} — ${esc(byId.get(path[i + 1]).name)}:</b> <span>${esc(e.texts.join(' '))}</span></li>`;
+          }).join('');
+          body = `<p class="relpanel__text">Прямой связи нет, но их соединяет цепочка: ${names}.</p><ul class="relsteps">${steps}</ul>`;
+        } else {
+          body = `<p class="relpanel__text">Между ними пока нет открытых связей.</p>`;
+        }
+        panel = `<div class="relpanel">
+          <div class="relpanel__head"><div class="pair">${avatarHTML(w, a, 'avatar--sm')}<h3>${esc(a.name)}</h3><i>↔</i>${avatarHTML(w, b, 'avatar--sm')}<h3>${esc(b.name)}</h3></div><button class="btn" data-clear type="button">Сбросить</button></div>
+          ${body}
+        </div>`;
+      } else {
+        const tail = hidden > 0 ? ` Ещё ${hidden} ${plural(hidden, 'связь скрыта', 'связи скрыты', 'связей скрыто')} до следующих серий.` : '';
+        panel = `<div class="relpanel"><p class="note" style="margin:0">Нажмите на персонажа, чтобы увидеть все его связи, а затем на второго, чтобы узнать, как они связаны. На карте ${ids.length} ${plural(ids.length, 'персонаж', 'персонажа', 'персонажей')} и ${edges.length} ${plural(edges.length, 'связь', 'связи', 'связей')}.${tail}</p></div>`;
+      }
+
+      return `<div class="relmap"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Карта связей">${`<g>${lines}</g><g>${nodes}</g>`}</svg></div>${panel}`;
+    }
+
+    function glossHTML(p) {
+      const open = w.glossary.filter((g) => g.ep <= p);
+      const hidden = w.glossary.length - open.length;
+      if (!open.length) return `<div class="empty">Словарь пока пуст. Он наполняется по мере просмотра.</div>`;
+      const rows = open.map((g) => `<li class="term"><h3>${esc(g.term)}</h3><p>${esc(g.text)}</p></li>`).join('');
+      const tail = hidden > 0 ? `<p class="note" style="margin-top:14px">Ещё ${hidden} ${plural(hidden, 'термин скрыт', 'термина скрыто', 'терминов скрыто')}.</p>` : '';
+      return `<ul class="terms">${rows}</ul>${tail}`;
+    }
+
+    function update() {
+      const p = getP(w);
+      pVal.textContent = `${p} / ${w.total}`;
+      range.value = p;
+      minus.disabled = p <= 0;
+      plus.disabled = p >= w.total;
+      content.innerHTML = worldTab === 'chars' ? charsHTML(p) : worldTab === 'rels' ? relsHTML(p) : glossHTML(p);
+      content.querySelectorAll('.relmap image').forEach((img) => {
+        img.addEventListener('error', () => img.remove(), { once: true });
+      });
+      content.querySelectorAll('.avatar img').forEach((img) => {
+        img.addEventListener('error', () => img.remove(), { once: true });
+      });
+    }
+
+    minus.addEventListener('click', () => { setWorldProgress(w, getP(w) - 1); update(); });
+    plus.addEventListener('click', () => { setWorldProgress(w, getP(w) + 1); update(); });
+    range.addEventListener('input', () => { setWorldProgress(w, Number(range.value)); update(); });
+
+    app.querySelector('#tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab');
+      if (!btn) return;
+      worldTab = btn.dataset.tab;
+      app.querySelectorAll('.tab').forEach((t) => t.classList.toggle('is-active', t === btn));
+      update();
+    });
+
+    function selectNode(id) {
+      const i = relSel.indexOf(id);
+      if (i >= 0) relSel.splice(i, 1);
+      else if (relSel.length < 2) relSel.push(id);
+      else relSel = [id];
+      update();
+    }
+
+    content.addEventListener('click', (e) => {
+      const node = e.target.closest('[data-node]');
+      const pick = e.target.closest('[data-pick]');
+      if (node) selectNode(node.dataset.node);
+      else if (pick) selectNode(pick.dataset.pick);
+      else if (e.target.closest('[data-clear]') || e.target.closest('.relmap')) { relSel = []; update(); }
+    });
+
+    content.addEventListener('keydown', (e) => {
+      const node = e.target.closest('[data-node]');
+      if (node && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        selectNode(node.dataset.node);
+      }
+    });
+
+    refreshWorld = update;
+    update();
+  }
+
+  app.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-fav],[data-vote]');
+    if (!t) return;
+    if (t.dataset.fav) {
+      const w = worlds.get(t.dataset.fav);
+      if (!w) return;
+      toggleList(w);
+      renderApp();
+    } else {
+      const id = t.dataset.vote;
+      if (votes[id]) delete votes[id]; else votes[id] = true;
+      write(LS_VOTES, votes);
+      renderApp();
+    }
+  });
+
+  function mineCardHTML(a) {
+    const w = worlds.get(a.ref);
+    const url = w ? coverOf(w) : '';
+    const hue = w ? w.hue : hashHue(a.title);
+    const pct = a.total ? Math.round((a.watched / a.total) * 100) : 0;
+    const tags = a.genres.map((g) => `<span class="tag">${esc(g)}</span>`).join('');
+    const statusOpts = Object.entries(STATUS_LABELS)
+      .map(([v, l]) => `<option value="${v}"${v === a.status ? ' selected' : ''}>${l}</option>`)
+      .join('');
+    const ratingOpts = ['<option value="0"' + (!a.rating ? ' selected' : '') + '>—</option>']
+      .concat(Array.from({ length: 10 }, (_, i) => {
+        const n = i + 1;
+        return `<option value="${n}"${a.rating === n ? ' selected' : ''}>${n}</option>`;
+      })).join('');
+
+    return `
+      <article class="world world--mine" data-id="${esc(a.id)}">
+        <div class="world__cover" style="${bgStyle(url, hue)}">${url ? '' : esc(initial(a.title))}</div>
+        <button class="card__del" data-action="delete" type="button" aria-label="Удалить «${esc(a.title)}»">×</button>
+        <div class="world__body">
+          <h3 class="world__title">${w ? `<a href="#/anime/${w.id}">${esc(a.title)}</a>` : esc(a.title)}</h3>
+          <div class="tags">${tags}</div>
+          <select class="card__status is-${a.status}" data-action="status" aria-label="Статус">${statusOpts}</select>
+          <div>
+            <div class="counter">
+              <span class="counter__value">${a.watched} / ${a.total}<small>серий</small></span>
+              <button class="mini" data-action="minus" type="button" aria-label="Минус серия"${a.watched <= 0 ? ' disabled' : ''}>−</button>
+              <button class="mini mini--accent" data-action="plus" type="button" aria-label="Плюс серия"${a.watched >= a.total ? ' disabled' : ''}>+1</button>
+            </div>
+            <div class="progress" style="margin-top:8px"><i style="width:${pct}%"></i></div>
+          </div>
+          <label class="rating">Оценка
+            <select data-action="rating" aria-label="Оценка">${ratingOpts}</select>
+          </label>
+        </div>
+      </article>`;
+  }
+
+  function renderList() {
+    const counts = { all: items.length, watching: 0, planned: 0, completed: 0 };
+    items.forEach((a) => { counts[a.status]++; });
+    filtersEl.querySelectorAll('.chip').forEach((chip) => {
+      const f = chip.dataset.filter;
+      chip.querySelector('b').textContent = counts[f];
+      chip.classList.toggle('is-active', f === filter);
+    });
+
+    const q = query.trim().toLowerCase();
+    const visible = items.filter((a) =>
+      (filter === 'all' || a.status === filter) &&
+      (!q || a.title.toLowerCase().includes(q))
+    );
+
+    listEl.innerHTML = visible.map(mineCardHTML).join('');
+    emptyEl.hidden = visible.length > 0;
+    emptyEl.innerHTML = items.length
+      ? 'Ничего не найдено'
+      : 'Здесь пока пусто. Нажмите ☆ на карточке в каталоге или добавьте своё аниме кнопкой «+ Добавить».<br><a class="btn" href="#/">Открыть каталог</a>';
+  }
+
+  function findItem(el) {
+    const card = el.closest('.world--mine');
+    return card ? items.find((a) => a.id === card.dataset.id) : null;
+  }
+
+  listEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn || btn.tagName === 'SELECT') return;
+    const a = findItem(btn);
+    if (!a) return;
+
+    const action = btn.dataset.action;
+    if (action === 'plus') setWatched(a, a.watched + 1);
+    else if (action === 'minus') setWatched(a, a.watched - 1);
+    else if (action === 'delete') {
+      if (!confirm(`Удалить «${a.title}» из списка?`)) return;
+      items = items.filter((x) => x.id !== a.id);
+    }
+    save();
+    renderList();
+  });
+
+  listEl.addEventListener('change', (e) => {
+    const sel = e.target.closest('select[data-action]');
+    if (!sel) return;
+    const a = findItem(sel);
+    if (!a) return;
+
+    if (sel.dataset.action === 'status') {
+      a.status = sel.value;
+      if (a.status === 'completed') setWatched(a, a.total);
+      else if (a.status === 'planned') setWatched(a, 0);
+    } else if (sel.dataset.action === 'rating') {
+      a.rating = Number(sel.value);
+    }
+    save();
+    renderList();
+  });
+
+  filtersEl.addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    filter = chip.dataset.filter;
+    renderList();
+  });
+
+  searchEl.addEventListener('input', () => {
+    query = searchEl.value;
+    renderList();
+  });
+
+  function showError(msg) {
+    formError.textContent = msg;
+    formError.hidden = false;
+  }
+
+  $('#addBtn').addEventListener('click', () => {
+    form.reset();
+    formError.hidden = true;
+    modal.showModal();
+    $('#fTitle').focus();
+  });
+  $('#cancelBtn').addEventListener('click', () => modal.close());
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.close();
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const title = $('#fTitle').value.trim();
+    const genres = $('#fGenres').value
+      .split(',')
+      .map((g) => g.trim())
+      .filter(Boolean)
+      .slice(0, 5);
+    const total = parseInt($('#fTotal').value, 10);
+    const status = $('#fStatus').value;
+
+    if (!title) return showError('Введите название.');
+    if (!Number.isInteger(total) || total < 1) return showError('Укажите количество серий (от 1).');
+
+    items.unshift({
+      id: uid(),
+      ref: '',
+      title,
+      genres,
+      total,
+      watched: status === 'completed' ? total : 0,
+      status: STATUS_LABELS[status] ? status : 'planned',
+      rating: 0,
+    });
+    save();
+    modal.close();
+    filter = 'all';
+    query = '';
+    searchEl.value = '';
+    renderList();
+  });
+
+  function renderApp() {
+    const m = location.hash.match(/^#\/anime\/([\w-]+)/);
+    const world = m && worlds.get(m[1]);
+    if (world) {
+      renderWorld(world);
+      document.title = `${world.title} — Animeria`;
+    } else {
+      renderHome();
+      document.title = 'Animeria — спутники зрителя к аниме';
+    }
+  }
+
+  function route() {
+    const isList = location.hash.startsWith('#/list');
+    tracker.hidden = !isList;
+    app.hidden = isList;
+    document.querySelectorAll('[data-nav]').forEach((a) => {
+      a.classList.toggle('is-active', a.dataset.nav === (isList ? 'list' : 'catalog'));
+    });
+    worldTab = 'chars';
+    relSel = [];
+    refreshWorld = null;
+    if (isList) {
+      document.title = 'Мой список — Animeria';
+      renderList();
+    } else {
+      renderApp();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (refreshWorld && worldTab === 'rels') refreshWorld();
+    }, 150);
+  });
+
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
